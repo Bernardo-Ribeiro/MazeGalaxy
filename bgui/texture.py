@@ -75,7 +75,7 @@ class ImageTexture(Texture):
 			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.size[0], img.size[1], 0,
 							GL_RGBA, GL_UNSIGNED_BYTE, data)
 
-			self.image_size = img.size[:]
+			self.size = img.size[:]
 
 		# Save the image name
 		self.path = image

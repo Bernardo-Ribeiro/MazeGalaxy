@@ -3,27 +3,13 @@
 from .widget import Widget, BGUI_MOUSE_NONE, BGUI_MOUSE_CLICK, BGUI_MOUSE_RELEASE, BGUI_MOUSE_ACTIVE, BGUI_NO_NORMALIZE, BGUI_NO_THEME
 from .text.blf import BlfTextLibrary
 from .theme import Theme
-from . import key_defs
 import collections
 import bgui
 import os
+import time
 import weakref
 
-# Attempt to import essential Range Engine modules at the module level.
-# These will be validated and used by the System class.
-# This approach aims to capture the modules once when this script is first loaded,
-# hoping to get the correct versions before potential engine state changes affect re-imports.
-try:
-    from Range import logic as module_level_logic
-    from Range import events as module_level_events
-    from Range import render as module_level_render
-    # Import Range.types specifically for comparison to detect incorrect module loading
-    from Range import types as range_engine_types_module
-except Exception as e:
-    # If initial imports fail catastrophically, set them to None.
-    # The System class __init__ will then raise an error.
-    print(f"CRITICAL ERROR during initial Range Engine module imports: {e}")
-    module_level_logic, module_level_events, module_level_render, range_engine_types_module = None, None, None, None
+from Range import logic as _range_logic, events as _range_events, render as _range_render
 
 def get_screen_info():
     """
@@ -71,39 +57,9 @@ class System(Widget):
     normalize_text = True
 
     def __init__(self, theme_name=None):
-        # --- Inicialização específica da Range Engine ---
-        try:
-            from Range import logic as module_level_logic
-            from Range import events as module_level_events
-            from Range import render as module_level_render
-            from Range import types as range_engine_types_module
-        except Exception as e:
-            print(f"CRITICAL ERROR during initial Range Engine module imports: {e}")
-            module_level_logic = module_level_events = module_level_render = range_engine_types_module = None
-
-        if not module_level_logic or not module_level_events or not module_level_render or not range_engine_types_module:
-            raise ImportError("CRITICAL: Essential Range Engine modules (logic, events, render, types) were not loaded correctly.")
-
-        # Workaround para inconsistências de importação
-        logic_candidate = module_level_logic
-        if logic_candidate is range_engine_types_module or \
-           ('KX_PythonComponent' in dir(logic_candidate) and not hasattr(logic_candidate, 'expandPath')):
-            if 'GameLogic' in globals() and hasattr(globals()['GameLogic'], 'expandPath'):
-                self.logic = globals()['GameLogic']
-            else:
-                raise ImportError("CRITICAL: Range.logic resolved to Range.types and no suitable fallback found.")
-        else:
-            self.logic = logic_candidate
-
-        render_candidate = module_level_render
-        if render_candidate is range_engine_types_module or \
-           (hasattr(render_candidate, '__name__') and render_candidate.__name__ == 'types' and not hasattr(render_candidate, 'getWindowWidth')):
-            raise ImportError(f"CRITICAL: Range.render resolved to Range.types and not the expected render module.")
-        else:
-            self.render = render_candidate
-
-        self.events = module_level_events
-        # --- Fim do workaround ---
+        self.logic = _range_logic
+        self.events = _range_events
+        self._render_mod = _range_render
 
         # Caminho do tema
         if theme_name is None:
@@ -114,9 +70,8 @@ class System(Widget):
             print(f"BGUI WARNING: Theme '{theme_name}' not found. Using default theme at '//bgui/themes/default'.")
             theme_path = self.logic.expandPath("//bgui/themes/default")
 
-        # --- Inicialização base do antigo System (system.py) ---
         # Viewport
-        view = self.render.getWindowWidth(), self.render.getWindowHeight()
+        view = self._render_mod.getWindowWidth(), self._render_mod.getWindowHeight()
         self.textlib = BlfTextLibrary()
         self._system = weakref.ref(self)
         self.theme = Theme(theme_path)
@@ -124,9 +79,21 @@ class System(Widget):
         self._focused_widget = weakref.ref(self)
         self.lock_focus = False
         self.mouse = self.logic.mouse
+        self._held_keys = {}
+        self.key_repeat_delay = 0.40
+        self.key_repeat_interval = 0.04
+        self._modifier_keys = {
+            getattr(self.events, name)
+            for name in (
+                'LEFTSHIFTKEY', 'RIGHTSHIFTKEY',
+                'LEFTCTRLKEY', 'RIGHTCTRLKEY',
+                'LEFTALTKEY', 'RIGHTALTKEY',
+                'CAPSLOCKKEY',
+            )
+            if hasattr(self.events, name)
+        }
         self.layout = None
         self.overlays = collections.OrderedDict()
-        self.keymap = {getattr(self.events, val): getattr(key_defs, val) for val in dir(self.events) if val.endswith('KEY') or val.startswith('PAD')}
         self.main_frame = bgui.Frame(self, "main_frame", border=0)
         self.main_frame.colors = [(0, 0, 0, 0) for _ in range(4)]
         self.elements = {}
@@ -147,14 +114,20 @@ class System(Widget):
 
     @focused_widget.setter
     def focused_widget(self, value):
+        prev = self._focused_widget()
         self._focused_widget = weakref.ref(value)
+        if prev is not None and prev is not value and hasattr(prev, 'deactivate'):
+            prev.deactivate()
 
     def update_mouse(self, pos, click_state=BGUI_MOUSE_NONE):
         self.cursor_pos = pos
         Widget._handle_mouse(self, pos, click_state)
 
     def update_keyboard(self, key, is_shifted):
-        Widget._handle_key(self, key, is_shifted)
+        if self.focused_widget and self.focused_widget is not self:
+            self.focused_widget._handle_key(key, is_shifted)
+        else:
+            Widget._handle_key(self, key, is_shifted)
 
     def _attach_widget(self, widget):
         if widget == self:
@@ -202,7 +175,7 @@ class System(Widget):
 
     def _render(self):
         try:
-            System.render(self)
+            self.render()
         except Exception:
             import traceback
             traceback.print_exc()
@@ -219,53 +192,50 @@ class System(Widget):
                 widget._mouse_over = widget._is_inside(self.cursor_pos)
 
     def run(self):
-        if not hasattr(self, 'render') or not hasattr(self.render, 'getWindowWidth'):
-            print(f"BGUI CRITICAL ERROR in run(): self.render (repr: {repr(getattr(self, 'render', 'N/A'))}) is not the expected render module or lacks getWindowWidth. System may not have initialized correctly.")
-            return
+        win_w = self._render_mod.getWindowWidth()
+        win_h = self._render_mod.getWindowHeight()
+
+        # Mouse (Range SCA_PythonMouse + SCA_InputEvent)
         mouse_obj = self.mouse
-        mouse_events = mouse_obj.inputs
-        pos = list(mouse_obj.position[:])
-        left_mouse_key = getattr(self.events, 'LEFTMOUSE', None)
-        final_mouse_status_int = self.logic.KX_INPUT_NONE
-        if left_mouse_key is not None and left_mouse_key in mouse_events:
-            raw_status_from_engine = mouse_events[left_mouse_key].status
-            status_list = raw_status_from_engine if not isinstance(raw_status_from_engine, list) else [raw_status_from_engine]
-            if any(s == self.logic.KX_INPUT_JUST_ACTIVATED for s in status_list):
-                final_mouse_status_int = self.logic.KX_INPUT_JUST_ACTIVATED
-            elif any(s == self.logic.KX_INPUT_JUST_RELEASED for s in status_list):
-                final_mouse_status_int = self.logic.KX_INPUT_JUST_RELEASED
-            elif any(s == self.logic.KX_INPUT_ACTIVE for s in status_list):
-                final_mouse_status_int = self.logic.KX_INPUT_ACTIVE
-            else:
-                final_mouse_status_int = self.logic.KX_INPUT_NONE
-        pos[0] *= self.render.getWindowWidth()
-        pos[1] = self.render.getWindowHeight() - (self.render.getWindowHeight() * pos[1])
-        if final_mouse_status_int == self.logic.KX_INPUT_JUST_ACTIVATED:
-            mouse_state = BGUI_MOUSE_CLICK
-        elif final_mouse_status_int == self.logic.KX_INPUT_JUST_RELEASED:
-            mouse_state = BGUI_MOUSE_RELEASE
-        elif final_mouse_status_int == self.logic.KX_INPUT_ACTIVE:
-            mouse_state = BGUI_MOUSE_ACTIVE
-        else:
-            mouse_state = BGUI_MOUSE_NONE
+        pos = [mouse_obj.position[0] * win_w, win_h - (win_h * mouse_obj.position[1])]
+        mouse_state = BGUI_MOUSE_NONE
+
+        if self.events.LEFTMOUSE in mouse_obj.inputs:
+            left_ev = mouse_obj.inputs[self.events.LEFTMOUSE]
+            if left_ev.activated:
+                mouse_state = BGUI_MOUSE_CLICK
+            elif left_ev.released:
+                mouse_state = BGUI_MOUSE_RELEASE
+            elif left_ev.active:
+                mouse_state = BGUI_MOUSE_ACTIVE
+
         self.update_mouse(pos, mouse_state)
-        keyboard = self.logic.keyboard
-        key_events = keyboard.inputs
-        left_shift_key_event = getattr(self.events, 'LEFTSHIFTKEY', None)
-        right_shift_key_event = getattr(self.events, 'RIGHTSHIFTKEY', None)
-        is_shifted = False
-        if left_shift_key_event is not None and left_shift_key_event in key_events:
-            shift_status = key_events[left_shift_key_event].status
-            if isinstance(shift_status, list) and shift_status: shift_status = shift_status[-1]
-            if shift_status == self.logic.KX_INPUT_ACTIVE: is_shifted = True
-        if not is_shifted and right_shift_key_event is not None and right_shift_key_event in key_events:
-            shift_status = key_events[right_shift_key_event].status
-            if isinstance(shift_status, list) and shift_status: shift_status = shift_status[-1]
-            if shift_status == self.logic.KX_INPUT_ACTIVE: is_shifted = True
-        for key, state in keyboard.inputs.items():
-            if state == self.logic.KX_INPUT_JUST_ACTIVATED:
-                if key in self.keymap:
-                    self.update_keyboard(self.keymap[key], is_shifted)
+
+        # Keyboard (Range SCA_PythonKeyboard + Range.events + OS-style key repeat)
+        now = time.time()
+        key_events = self.logic.keyboard.inputs
+        is_shifted = any(
+            key_events[k].active
+            for k in (self.events.LEFTSHIFTKEY, self.events.RIGHTSHIFTKEY)
+            if k in key_events
+        )
+        for key, inp in key_events.items():
+            if key in self._modifier_keys:
+                continue
+            if inp.activated:
+                self.update_keyboard(key, is_shifted)
+                self._held_keys[key] = now + self.key_repeat_delay
+            elif inp.active and key in self._held_keys:
+                if now >= self._held_keys[key]:
+                    self.update_keyboard(key, is_shifted)
+                    self._held_keys[key] = now + self.key_repeat_interval
+            elif key in self._held_keys:
+                del self._held_keys[key]
+
+        # Drop keys no longer present in keyboard.inputs
+        for key in list(self._held_keys):
+            if key not in key_events or not key_events[key].active:
+                del self._held_keys[key]
 
     # Métodos de gerenciamento de elementos
     def add_element(self, element_class, name, **kwargs):
@@ -293,6 +263,9 @@ class System(Widget):
         # Aqui você pode adicionar lógica para carregar layouts, se necessário
 
     def cleanup(self):
+        current_scene = self.logic.getCurrentScene()
+        if current_scene and self._render in current_scene.post_draw:
+            current_scene.post_draw.remove(self._render)
         self.elements.clear()
         self.overlays.clear()
         self.layout = None
