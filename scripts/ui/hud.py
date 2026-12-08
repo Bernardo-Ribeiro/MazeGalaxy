@@ -24,6 +24,13 @@ class HUD:
             self.widgets['level'] = badge.children.get('Level')
         else:
             self.widgets['level'] = xml_widgets.get('Level')
+
+        player_badge = xml_widgets.get('HudPlayerBadge')
+        if player_badge:
+            self.widgets['player_badge'] = player_badge
+            self.widgets['player_name'] = player_badge.children.get('PlayerName')
+        else:
+            self.widgets['player_name'] = xml_widgets.get('PlayerName')
         
         if not self.widgets.get('level'):
             print("[HUD] ERRO: Widget 'Level' não encontrado no XML")
@@ -34,6 +41,11 @@ class HUD:
             current_level = self.maze_builder.get_level()
             self.widgets['level'].text = f"Level: {current_level}"
     
+    def set_player_name(self, name):
+        """Atualiza o nome do jogador exibido no HUD"""
+        if self.widgets.get('player_name'):
+            self.widgets['player_name'].text = name or "Player"
+
     def set_maze_builder(self, builder):
         """
         Define o componente MazeBuilder para obter informações do nível

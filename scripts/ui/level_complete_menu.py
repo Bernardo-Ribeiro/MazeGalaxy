@@ -47,7 +47,9 @@ class LevelCompleteMenu:
             self.quit_button.frozen = False
             
             # Configurar callbacks
+            self.next_button.on_click = self._on_next_active
             self.next_button.on_active = self._on_next_active
+            self.quit_button.on_click = self._on_quit_active
             self.quit_button.on_active = self._on_quit_active
         else:
             print("[LevelCompleteMenu] ERRO: Botões não encontrados no menu")

@@ -10,33 +10,46 @@
         
         <Label name="GameTitle" 
                text="MAZE GALAXY" 
-               pos="0.08,0.76" 
+               pos="0.08,0.78" 
                sub_theme="Title"
                center_text="false"/>
         
         <Label name="GameSubtitle" 
                text="Space Labyrinth" 
-               pos="0.08,0.69" 
+               pos="0.08,0.71" 
                sub_theme="Subtitle"
                center_text="false"/>
+
+        <Label name="PlayerNameLabel"
+               text="Pilot Name"
+               pos="0.08,0.61"
+               sub_theme="Muted"
+               center_text="false"/>
+
+        <TextInput name="PlayerNameInput"
+                   text="Player"
+                   pos="0.08,0.53"
+                   size="0.22,0.058"
+                   pt_size="22"
+                   max_length="16"/>
         
         <Button name="StartButton" 
                 text="Start Game" 
-                pos="0.08,0.48" 
+                pos="0.08,0.42" 
                 size="0.22,0.07" 
                 sub_theme="Primary"
                 pt_size="24"/>
         
         <Button name="OptionsButton" 
                 text="Options" 
-                pos="0.08,0.38" 
-                size="0.22,0.065" 
+                pos="0.08,0.33" 
+                size="0.22,0.062" 
                 pt_size="22"/>
         
         <Button name="QuitButton" 
                 text="Quit" 
-                pos="0.08,0.285" 
-                size="0.22,0.065" 
+                pos="0.08,0.245" 
+                size="0.22,0.062" 
                 sub_theme="Subtle"
                 pt_size="22"/>
         

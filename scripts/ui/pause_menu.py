@@ -51,12 +51,15 @@ class PauseMenu:
             self.quit_button.frozen = False
             
             # Configurar callbacks
+            self.resume_button.on_click = self._on_resume_active
             self.resume_button.on_active = self._on_resume_active
+            self.quit_button.on_click = self._on_quit_active
             self.quit_button.on_active = self._on_quit_active
             
             # Restart é opcional
             if self.restart_button:
                 self.restart_button.frozen = False
+                self.restart_button.on_click = self._on_restart_active
                 self.restart_button.on_active = self._on_restart_active
         else:
             print("[PauseMenu] ERRO: Botões essenciais não encontrados no menu")

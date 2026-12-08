@@ -79,6 +79,7 @@ class UIManager:
             
             # Passar widgets para cada módulo
             self.hud.load(widgets)
+            self.hud.set_player_name(self.logic.globalDict.get("player_name", "Player"))
             self.level_complete_menu.load(widgets)
             self.pause_menu.load(widgets)
             

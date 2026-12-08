@@ -59,6 +59,9 @@ class MenuUIManager:
         try:
             widgets = bgui.load_ui_from_xml(xml_path, self.gui_system.main_frame)
             self.main_menu.load(widgets)
+            saved_name = self.logic.globalDict.get("player_name")
+            if saved_name:
+                self.main_menu.set_player_name(saved_name)
             
         except Exception as e:
             print(f"[MenuUIManager] ERRO ao carregar interface: {e}")
@@ -73,9 +76,9 @@ class MenuUIManager:
         """Callback quando o jogador clica em 'Start Game'"""
         print("[MenuUIManager] Iniciando jogo...")
         
-        # Salvar configurações globais se necessário
+        # Salvar configurações globais
         self.logic.globalDict["starting_level"] = 1
-        self.logic.globalDict["player_name"] = "Player"
+        self.logic.globalDict["player_name"] = self.main_menu.get_player_name()
         
         # Trocar para a cena do jogo com transição
         self._transition_to_game()

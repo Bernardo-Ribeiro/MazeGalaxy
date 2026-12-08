@@ -1,4 +1,9 @@
 <UI theme="galaxy">
+    <!-- HUD Player Name Badge (canto superior direito) -->
+    <Frame name="HudPlayerBadge" pos="0.80,0.91" size="0.17,0.055" sub_theme="HudBadge">
+        <Label name="PlayerName" text="Player" pos="0.5,0.5" sub_theme="HudLevel" center_text_vertically="true"/>
+    </Frame>
+
     <!-- HUD Level Badge -->
     <Frame name="HudLevelBadge" pos="0.83,0.04" size="0.13,0.06" sub_theme="HudBadge">
         <Label name="Level" text="Level 1" pos="0.5,0.5" sub_theme="HudLevel" center_text_vertically="true"/>
