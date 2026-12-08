@@ -18,9 +18,14 @@ class HUD:
         Args:
             xml_widgets: Dicionário de widgets carregados do XML
         """
-        self.widgets['level'] = xml_widgets.get('Level')
+        badge = xml_widgets.get('HudLevelBadge')
+        if badge:
+            self.widgets['level_badge'] = badge
+            self.widgets['level'] = badge.children.get('Level')
+        else:
+            self.widgets['level'] = xml_widgets.get('Level')
         
-        if not self.widgets['level']:
+        if not self.widgets.get('level'):
             print("[HUD] ERRO: Widget 'Level' não encontrado no XML")
     
     def update(self):

@@ -34,14 +34,8 @@ class LevelCompleteMenu:
             print("[LevelCompleteMenu] Erro: Frame do menu não encontrado no XML")
             return
         
-        # Configurar aparência do menu
+        # Configurar visibilidade inicial (aparência vem do tema GalaxyGoldPanel)
         self.menu_frame.visible = False
-        self.menu_frame.colors = [
-            [0.1, 0.1, 0.1, 0.85],
-            [0.1, 0.1, 0.1, 0.85],
-            [0.1, 0.1, 0.1, 0.85],
-            [0.1, 0.1, 0.1, 0.85]
-        ]
         
         # Buscar botões
         self.next_button = self.menu_frame.children.get('NextLevelButton')

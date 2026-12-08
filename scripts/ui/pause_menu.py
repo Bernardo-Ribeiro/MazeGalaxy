@@ -37,14 +37,8 @@ class PauseMenu:
             print("[PauseMenu] ERRO: Frame do menu não encontrado no XML")
             return
         
-        # Configurar aparência do menu
+        # Configurar visibilidade inicial (aparência vem do tema GalaxyPanel)
         self.menu_frame.visible = False
-        self.menu_frame.colors = [
-            [0.05, 0.05, 0.05, 0.90],
-            [0.05, 0.05, 0.05, 0.90],
-            [0.05, 0.05, 0.05, 0.90],
-            [0.05, 0.05, 0.05, 0.90]
-        ]
         
         # Buscar botões
         self.resume_button = self.menu_frame.children.get('ResumeButton')

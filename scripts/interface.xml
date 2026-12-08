@@ -1,20 +1,23 @@
-<UI>
-    <Label name="Level" text="" pos="0.9,0.08" font="Montserrat-SemiBold.ttf" outline_size="1" outline_color="1,1,1,1" pt_size="72" color="0,0,0,1"/>
+<UI theme="galaxy">
+    <!-- HUD Level Badge -->
+    <Frame name="HudLevelBadge" pos="0.83,0.04" size="0.13,0.06" sub_theme="HudBadge">
+        <Label name="Level" text="Level 1" pos="0.5,0.5" sub_theme="HudLevel" center_text_vertically="true"/>
+    </Frame>
     
     <!-- Menu de Level Completo -->
-    <Frame name="LevelCompleteMenu" pos="0.3,0.2" size="0.4,0.6" options="0">
-        <Label name="CompleteTitle" text="Level Complete!" pos="0.5,0.85" font="Montserrat-SemiBold.ttf" pt_size="48" color="0,1,0,1"/>
-        <Label name="CompleteMessage" text="Congratulations!" pos="0.5,0.70" font="Montserrat-Medium.ttf" pt_size="32" color="1,1,1,1"/>
-        <Button name="NextLevelButton" text="Next Level" pos="0.2,0.45" size="0.6,0.12" font="Montserrat-Medium.ttf" pt_size="28"/>
-        <Button name="QuitButton" text="Quit" pos="0.2,0.28" size="0.6,0.12" font="Montserrat-Medium.ttf" pt_size="28"/>
+    <Frame name="LevelCompleteMenu" pos="0.33,0.26" size="0.34,0.48" sub_theme="GalaxyGoldPanel">
+        <Label name="CompleteTitle" text="Level Complete" pos="0.12,0.78" sub_theme="ModalTitle" center_text="false"/>
+        <Label name="CompleteMessage" text="Sector cleared." pos="0.12,0.66" sub_theme="Subtitle" center_text="false"/>
+        <Button name="NextLevelButton" text="Next Level" pos="0.12,0.38" size="0.76,0.14" sub_theme="Primary" pt_size="24"/>
+        <Button name="QuitButton" text="Quit" pos="0.12,0.18" size="0.76,0.13" sub_theme="Subtle" pt_size="22"/>
     </Frame>
 
     <!-- Pause Menu -->
-    <Frame name="PauseMenu" pos="0.3,0.2" size="0.4,0.6" options="0">
-        <Label name="PauseTitle" text="PAUSED" pos="0.5,0.85" font="Montserrat-SemiBold.ttf" pt_size="48" color="1,1,0,1"/>
+    <Frame name="PauseMenu" pos="0.33,0.24" size="0.34,0.52" sub_theme="GalaxyPanel">
+        <Label name="PauseTitle" text="Paused" pos="0.12,0.80" sub_theme="ModalTitle" center_text="false"/>
         
-        <Button name="ResumeButton" text="Resume" pos="0.2,0.50" size="0.6,0.12" font="Montserrat-Medium.ttf" pt_size="28"/>
-        <Button name="RestartButton" text="Restart" pos="0.2,0.35" size="0.6,0.12" font="Montserrat-Medium.ttf" pt_size="28"/>
-        <Button name="QuitButton" text="Quit" pos="0.2,0.20" size="0.6,0.12" font="Montserrat-Medium.ttf" pt_size="28"/>
+        <Button name="ResumeButton" text="Resume" pos="0.12,0.54" size="0.76,0.13" sub_theme="Primary" pt_size="24"/>
+        <Button name="RestartButton" text="Restart" pos="0.12,0.36" size="0.76,0.12" pt_size="22"/>
+        <Button name="QuitButton" text="Quit" pos="0.12,0.18" size="0.76,0.12" sub_theme="Subtle" pt_size="22"/>
     </Frame>
 </UI>

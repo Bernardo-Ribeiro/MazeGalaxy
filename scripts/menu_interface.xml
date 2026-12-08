@@ -4,56 +4,46 @@
     Este arquivo demonstra o novo recurso de usar nomes de flags
     ao invés de valores numéricos
 -->
-<UI>
-    <!-- Menu Principal -->
-    <Frame name="MainMenu" pos="0.0,0.0" size="1.0,1.0">
+<UI theme="galaxy">
+    <!-- Menu Principal (alinhado à esquerda, cena 3D respira à direita) -->
+    <Frame name="MainMenu" pos="0.0,0.0" size="1.0,1.0" sub_theme="Transparent">
         
-        <!-- Título do Jogo - Centralizado horizontalmente -->
         <Label name="GameTitle" 
                text="MAZE GALAXY" 
-               pos="0.5,0.20" 
-               font="Montserrat-SemiBold.ttf" 
-               pt_size="72" 
-               color="0.2,0.8,1.0,1"/>
+               pos="0.08,0.76" 
+               sub_theme="Title"
+               center_text="false"/>
         
-        <!-- Subtítulo - Centralizado horizontalmente -->
         <Label name="GameSubtitle" 
-               text="Navigate the Cosmic Labyrinth" 
-               pos="0.5,0.28" 
-               font="Montserrat-Light.ttf" 
-               pt_size="24"
-               color="0.7,0.7,0.7,1"/>
+               text="Space Labyrinth" 
+               pos="0.08,0.69" 
+               sub_theme="Subtitle"
+               center_text="false"/>
         
-        <!-- Botão Start Game - Texto já centralizado por padrão -->
         <Button name="StartButton" 
                 text="Start Game" 
-                pos="0.35,0.65" 
-                size="0.3,0.08" 
-                font="Montserrat-Medium.ttf" 
-                pt_size="32"/>
+                pos="0.08,0.48" 
+                size="0.22,0.07" 
+                sub_theme="Primary"
+                pt_size="24"/>
         
-        <!-- Botão Options -->
         <Button name="OptionsButton" 
                 text="Options" 
-                pos="0.35,0.55" 
-                size="0.3,0.08" 
-                font="Montserrat-Medium.ttf" 
-                pt_size="32"/>
+                pos="0.08,0.38" 
+                size="0.22,0.065" 
+                pt_size="22"/>
         
-        <!-- Botão Quit -->
         <Button name="QuitButton" 
                 text="Quit" 
-                pos="0.35,0.45" 
-                size="0.3,0.08" 
-                font="Montserrat-Medium.ttf" 
-                pt_size="32"/>
+                pos="0.08,0.285" 
+                size="0.22,0.065" 
+                sub_theme="Subtle"
+                pt_size="22"/>
         
-        <!-- Versão - Canto inferior direito -->
         <Label name="VersionLabel" 
-               text="v1.0.0 - Named Flags Edition" 
-               pos="0.95,0.95" 
-               font="Montserrat-Light.ttf" 
-               pt_size="14" 
-               color="0.5,0.5,0.5,1"/>
+               text="v1.0" 
+               pos="0.08,0.06" 
+               sub_theme="Muted"
+               center_text="false"/>
     </Frame>
 </UI>
