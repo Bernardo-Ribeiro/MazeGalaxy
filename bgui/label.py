@@ -11,12 +11,16 @@ class Label(Widget):
 				'OutlineColor': (0, 0, 0, 1),
 				'OutlineSize': 0,
 				'OutlineSmoothing': False,
+				'ShadowOffset': (0, 0),
+				'ShadowColor': (0, 0, 0, 0),
 				'Size': 20,
 				'CenterText': True,
 				}
 
 	def __init__(self, parent, name=None, text="", font=None, pt_size=None, color=None,
-				outline_color=None, outline_size=None, outline_smoothing=None, pos=[0, 0], sub_theme='', options=BGUI_DEFAULT, center_text=None, center_text_vertically=False):
+				outline_color=None, outline_size=None, outline_smoothing=None,
+				shadow_offset=None, shadow_color=None,
+				pos=[0, 0], sub_theme='', options=BGUI_DEFAULT, center_text=None, center_text_vertically=False):
 		"""
 		:param parent: the widget's parent
 		:param name: the name of the widget
@@ -69,6 +73,9 @@ class Label(Widget):
 			self.outline_smoothing = outline_smoothing
 		else:
 			self.outline_smoothing = self.theme['OutlineSmoothing']
+
+		self.shadow_offset = shadow_offset if shadow_offset is not None else self.theme['ShadowOffset']
+		self.shadow_color = shadow_color if shadow_color is not None else self.theme['ShadowColor']
 			
 		if center_text is not None:
 			self.center_text = center_text
@@ -157,6 +164,11 @@ class Label(Widget):
 		"""Display the text"""
 
 		self.system.textlib.size(self.fontid, self.pt_size, 72)
+
+		if self.shadow_color and len(self.shadow_color) >= 4 and self.shadow_color[3] > 0:
+			glColor4f(*self.shadow_color)
+			dx, dy = self.shadow_offset
+			self._draw_text(self.position[0] + dx, self.position[1] + dy)
 
 		if self.outline_size:
 			glColor4f(*self.outline_color)

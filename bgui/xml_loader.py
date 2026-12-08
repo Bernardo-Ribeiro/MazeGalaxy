@@ -61,6 +61,12 @@ def load_ui_from_xml(xml_path, parent, theme=None):
     :param parent: Parent widget (usually a System)
     :param theme: Theme or object name. If None, uses the default theme.
     """
+    tree = ET.parse(xml_path)
+    root = tree.getroot()
+
+    if theme is None and 'theme' in root.attrib:
+        theme = root.attrib['theme']
+
     if theme is not None:
         system = parent.system if hasattr(parent, 'system') else parent
         if isinstance(theme, str):
@@ -72,16 +78,14 @@ def load_ui_from_xml(xml_path, parent, theme=None):
                 else:
                     system.theme = Theme(theme_path)
             except ImportError:
-                theme_path = f"themes/{theme}"
+                theme_path = os.path.join(os.path.dirname(__file__), "themes", theme)
                 if os.path.exists(theme_path):
                     system.theme = Theme(theme_path)
                 else:
                     print(f"BGUI WARNING: Theme '{theme}' not found. Using existing theme.")
         else:
             system.theme = theme
-    
-    tree = ET.parse(xml_path)
-    root = tree.getroot()
+
     widgets = []
     for elem in root:
         widget = create_widget_from_elem(elem, parent)
@@ -119,9 +123,13 @@ def create_widget_from_elem(elem, parent):
         constructor_kwargs = parsed_attrs
     else:
         # For other widgets, use default behavior
-        post_creation_props = {'colors', 'border_color', 'text_color', 
+        post_creation_props = {'colors', 'border_color', 'text_color',
                                'fill_color', 'fill_colors', 'highlight_color', 'selection_color',
-                               'base_color', 'hover_color', 'click_color'}
+                               'base_color', 'hover_color', 'click_color',
+                               'border_radius', 'glow_size', 'glow_color',
+                               'shadow_offset', 'shadow_color',
+                               'hover_border_color', 'hover_text_color',
+                               'pressed_border_color', 'pressed_text_color'}
         constructor_kwargs = {k: v for k, v in parsed_attrs.items() if k not in post_creation_props}
         post_props = {k: v for k, v in parsed_attrs.items() if k in post_creation_props}
     
@@ -171,10 +179,20 @@ def try_parse_widget_arg(key, value):
             return BGUI_DEFAULT
     
     # Convert comma-separated strings to lists of floats for certain attributes
-    if key in ("pos", "size", "base_color", "color", "outline_color", "fill_color", "fill_colors", 
-               "border_color", "text_color", "highlight_color", "selection_color"):
+    if key in ("pos", "size", "base_color", "color", "outline_color", "fill_color", "fill_colors",
+               "border_color", "text_color", "highlight_color", "selection_color",
+               "glow_color", "shadow_color", "shadow_offset",
+               "hover_color", "click_color", "hover_border_color", "hover_text_color",
+               "pressed_border_color", "pressed_text_color"):
         return [float(x) for x in value.split(",")]
     
+    # Parse booleans
+    low = value.strip().lower()
+    if low == "true":
+        return True
+    if low == "false":
+        return False
+
     # Try to convert to int or float, otherwise keep as string
     for fn in (int, float):
         try:

@@ -242,16 +242,22 @@ class Widget:
 				self.theme = None
 		else:
 			theme = self.system.theme
-			theme = theme[self.theme_section] if theme.has_section(self.theme_section) else None
-
 			if theme and not (self.options & BGUI_NO_THEME):
-				self.theme = {}
+				base_section = self.theme_section.split(':', 1)[0] if ':' in self.theme_section else None
+				base_theme = theme[base_section] if (base_section and theme.has_section(base_section)) else None
+				sub_theme = theme[self.theme_section] if theme.has_section(self.theme_section) else None
 
-				for k, v in self.theme_options.items():
-					if k in theme:
-						self.theme[k] = theme[k]
-					else:
-						self.theme[k] = v
+				if base_theme or sub_theme:
+					self.theme = {}
+					for k, v in self.theme_options.items():
+						if sub_theme and k in sub_theme:
+							self.theme[k] = sub_theme[k]
+						elif base_theme and k in base_theme:
+							self.theme[k] = base_theme[k]
+						else:
+							self.theme[k] = v
+				elif not hasattr(self, "theme"):
+					self.theme = self.theme_options
 			elif not hasattr(self, "theme"):
 				self.theme = self.theme_options
 

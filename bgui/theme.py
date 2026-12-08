@@ -19,6 +19,22 @@ class NewSectionProxy(configparser._SectionProxy):
 		if isinstance(val, configparser._SectionProxy):
 			return val
 
+		# Resolve color/style variable references like $accent_cyan from [Colors]
+		if isinstance(val, str) and val.strip().startswith('$'):
+			var_name = val.strip()[1:]
+			parser = getattr(self, '_parser', None)
+			if parser and parser.has_section('Colors') and parser.has_option('Colors', var_name):
+				val = parser['Colors'][var_name]
+				if not isinstance(val, str):
+					return val
+
+		if isinstance(val, str):
+			low = val.strip().lower()
+			if low == 'true':
+				return True
+			if low == 'false':
+				return False
+
 		# Lets try to make a nicer value
 		try:
 			return float(val)
